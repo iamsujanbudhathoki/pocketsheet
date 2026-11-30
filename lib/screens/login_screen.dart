@@ -62,7 +62,7 @@ class LoginScreen extends StatelessWidget {
                 ),
                 const SizedBox(height: AppSpacing.sm),
                 const Text(
-                  'Track expenses offline or online.\nEach Google login syncs to its own Google Drive sheet.',
+                  'Track expenses offline or online.\nSign in with Google to sync with your private Drive sheet.',
                   textAlign: TextAlign.center,
                   style: TextStyle(color: AppColors.textMuted, height: 1.4),
                 ),
@@ -101,63 +101,55 @@ class LoginScreen extends StatelessWidget {
                 ],
                 if (accounts.isNotEmpty) ...[
                   const SizedBox(height: AppSpacing.xl),
-                  const Align(
-                    alignment: Alignment.centerLeft,
-                    child: Text(
-                      'Or try Offline Demo',
-                      style: AppTypography.fieldLabel,
-                    ),
-                  ),
-                  const SizedBox(height: AppSpacing.sm),
                   ...accounts.map(
-                  (account) => Padding(
-                    padding: const EdgeInsets.only(bottom: AppSpacing.md),
-                    child: AppCard(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: AppSpacing.lg,
-                        vertical: AppSpacing.md,
-                      ),
-                      onTap: () => onSignIn(account.email),
-                      child: Row(
-                        children: [
-                          CircleAvatar(
-                            backgroundColor: AppColors.softPink,
-                            foregroundColor: AppColors.primaryPink,
-                            child: Text(
-                              account.name[0],
-                              style: const TextStyle(
-                                fontWeight: FontWeight.bold,
+                    (account) => Padding(
+                      padding: const EdgeInsets.only(bottom: AppSpacing.md),
+                      child: AppCard(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: AppSpacing.lg,
+                          vertical: AppSpacing.md,
+                        ),
+                        onTap: () => onSignIn(account.email),
+                        child: Row(
+                          children: [
+                            CircleAvatar(
+                              backgroundColor: AppColors.softPink,
+                              foregroundColor: AppColors.primaryPink,
+                              child: Text(
+                                account.name[0],
+                                style: const TextStyle(
+                                  fontWeight: FontWeight.bold,
+                                ),
                               ),
                             ),
-                          ),
-                          const SizedBox(width: AppSpacing.md),
-                          Expanded(
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                Text(
-                                  'Continue as ${account.name}',
-                                  style: AppTypography.sectionTitle,
-                                ),
-                                const SizedBox(height: 2),
-                                Text(
-                                  '${account.email} • ${account.sheetTitle}',
-                                  overflow: TextOverflow.ellipsis,
-                                  style: AppTypography.caption,
-                                ),
-                              ],
+                            const SizedBox(width: AppSpacing.md),
+                            Expanded(
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Text(
+                                    'Continue as ${account.name}',
+                                    style: AppTypography.sectionTitle,
+                                  ),
+                                  const SizedBox(height: 2),
+                                  Text(
+                                    '${account.email} • ${account.sheetTitle}',
+                                    overflow: TextOverflow.ellipsis,
+                                    style: AppTypography.caption,
+                                  ),
+                                ],
+                              ),
                             ),
-                          ),
-                          const Icon(
-                            Icons.arrow_forward_ios,
-                            size: 16,
-                            color: AppColors.primaryPink,
-                          ),
-                        ],
+                            const Icon(
+                              Icons.arrow_forward_ios,
+                              size: 16,
+                              color: AppColors.primaryPink,
+                            ),
+                          ],
+                        ),
                       ),
                     ),
                   ),
-                ),
                 ],
               ],
             ),

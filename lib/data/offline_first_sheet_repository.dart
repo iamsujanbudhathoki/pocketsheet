@@ -10,7 +10,6 @@ import 'sheet_repository.dart';
 /// conflict preservation, and a sync audit trail.
 class OfflineFirstSheetRepository implements SheetRepository {
   final GoogleSheetsService _googleService;
-  final DemoSheetRepository _demoFallback = DemoSheetRepository();
 
   OfflineFirstSheetRepository(this._googleService);
 
@@ -25,14 +24,11 @@ class OfflineFirstSheetRepository implements SheetRepository {
   String _auditKey(String email) => 'ps_audit_$email';
   static const String _activeEmailKey = 'ps_active_email';
 
-  bool _isDemoEmail(String email) =>
-      email == 'sujan@gmail.com' || email == 'brother@gmail.com';
-
   bool get hasDriveAccess => _googleService.hasDriveAccess;
 
   @override
-  Future<List<UserSheetAccount>> listAvailableAccounts() {
-    return _demoFallback.listAvailableAccounts();
+  Future<List<UserSheetAccount>> listAvailableAccounts() async {
+    return const [];
   }
 
   Future<UserSheetAccount> signInWithGoogle() async {
@@ -83,7 +79,6 @@ class OfflineFirstSheetRepository implements SheetRepository {
   }
 
   Future<int> getPendingCount(String email) async {
-    if (_isDemoEmail(email)) return 0;
     final prefs = await SharedPreferences.getInstance();
     return _readOutbox(prefs, email).length;
   }
@@ -93,7 +88,6 @@ class OfflineFirstSheetRepository implements SheetRepository {
   /// 2. Merges remote & local records, preserving any conflicting edits.
   /// 3. Saves merged state locally, pushes to Google Sheets, and logs audit entry.
   Future<bool> syncPending(String email) async {
-    if (_isDemoEmail(email)) return true;
     final prefs = await SharedPreferences.getInstance();
     final local = await loadAccount(email);
     try {
@@ -159,7 +153,6 @@ class OfflineFirstSheetRepository implements SheetRepository {
     String transactionId, {
     required bool keepLocal,
   }) async {
-    if (_isDemoEmail(email)) return;
     final prefs = await SharedPreferences.getInstance();
     final account = await loadAccount(email);
     final conflict = account.conflicts.where(
@@ -289,7 +282,6 @@ class OfflineFirstSheetRepository implements SheetRepository {
 
   @override
   Future<UserSheetAccount> loadAccount(String email) async {
-    if (_isDemoEmail(email)) return _demoFallback.loadAccount(email);
     final prefs = await SharedPreferences.getInstance();
     final name = prefs.getString(_nameKey(email)) ?? email.split('@').first;
     final rawTx = prefs.getString(_txKey(email));
@@ -341,9 +333,6 @@ class OfflineFirstSheetRepository implements SheetRepository {
     TransactionItem item, {
     bool isEdit = false,
   }) async {
-    if (_isDemoEmail(email)) {
-      return _demoFallback.saveTransaction(email, item, isEdit: isEdit);
-    }
     final prefs = await SharedPreferences.getInstance();
     final account = await loadAccount(email);
     final updated = List<TransactionItem>.from(account.transactions);
@@ -369,9 +358,6 @@ class OfflineFirstSheetRepository implements SheetRepository {
 
   @override
   Future<void> deleteTransaction(String email, String transactionId) async {
-    if (_isDemoEmail(email)) {
-      return _demoFallback.deleteTransaction(email, transactionId);
-    }
     final prefs = await SharedPreferences.getInstance();
     final account = await loadAccount(email);
     final updated = account.transactions
@@ -397,9 +383,6 @@ class OfflineFirstSheetRepository implements SheetRepository {
 
   @override
   Future<void> updateMonthlyBudget(String email, double budget) async {
-    if (_isDemoEmail(email)) {
-      return _demoFallback.updateMonthlyBudget(email, budget);
-    }
     final prefs = await SharedPreferences.getInstance();
     final account = await loadAccount(email);
     await _saveLocalAccount(prefs, account.copyWith(monthlyBudget: budget));
@@ -418,9 +401,6 @@ class OfflineFirstSheetRepository implements SheetRepository {
 
   @override
   Future<void> updateCurrency(String email, AppCurrency currency) async {
-    if (_isDemoEmail(email)) {
-      return _demoFallback.updateCurrency(email, currency);
-    }
     final prefs = await SharedPreferences.getInstance();
     final account = await loadAccount(email);
     await _saveLocalAccount(prefs, account.copyWith(currency: currency));
@@ -443,9 +423,6 @@ class OfflineFirstSheetRepository implements SheetRepository {
     ExpenseCategory category, {
     bool isEdit = false,
   }) async {
-    if (_isDemoEmail(email)) {
-      return _demoFallback.saveCategory(email, category, isEdit: isEdit);
-    }
     final prefs = await SharedPreferences.getInstance();
     final account = await loadAccount(email);
     final updated = List<ExpenseCategory>.from(account.categories);
@@ -483,9 +460,6 @@ class OfflineFirstSheetRepository implements SheetRepository {
     String email,
     List<ExpenseCategory> reordered,
   ) async {
-    if (_isDemoEmail(email)) {
-      return _demoFallback.reorderCategories(email, reordered);
-    }
     final prefs = await SharedPreferences.getInstance();
     final account = await loadAccount(email);
     final map = {for (final c in reordered) c.id: c};

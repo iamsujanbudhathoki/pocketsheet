@@ -30,12 +30,7 @@ class PocketSheetController extends ChangeNotifier {
   int get pendingSyncCount => _pendingSyncCount;
   String? get authError => _authError;
 
-  bool get isGoogleSession {
-    final email = _activeAccount?.email;
-    return email != null &&
-        email != 'sujan@gmail.com' &&
-        email != 'brother@gmail.com';
-  }
+  bool get isGoogleSession => _activeAccount != null;
 
   bool get hasDriveAccess {
     final repo = _repository;
@@ -46,9 +41,7 @@ class PocketSheetController extends ChangeNotifier {
   Future<void> init() async {
     _isLoading = true;
     notifyListeners();
-    if (kDebugMode) {
-      _availableAccounts = await _repository.listAvailableAccounts();
-    }
+    _availableAccounts = await _repository.listAvailableAccounts();
     final repo = _repository;
     if (repo is OfflineFirstSheetRepository) {
       _activeAccount = await repo.restoreLastSignedInAccount();
