@@ -6,6 +6,7 @@ class AppPrimaryButton extends StatelessWidget {
   final String label;
   final VoidCallback? onTap;
   final IconData? icon;
+  final Widget? leading;
   final bool isLoading;
 
   const AppPrimaryButton({
@@ -13,6 +14,7 @@ class AppPrimaryButton extends StatelessWidget {
     required this.label,
     required this.onTap,
     this.icon,
+    this.leading,
     this.isLoading = false,
   });
 
@@ -48,7 +50,10 @@ class AppPrimaryButton extends StatelessWidget {
                     : Row(
                         mainAxisSize: MainAxisSize.min,
                         children: [
-                          if (icon != null) ...[
+                          if (leading != null) ...[
+                            leading!,
+                            const SizedBox(width: AppSpacing.sm),
+                          ] else if (icon != null) ...[
                             Icon(icon, color: Colors.white, size: AppSizes.iconSm),
                             const SizedBox(width: AppSpacing.sm),
                           ],

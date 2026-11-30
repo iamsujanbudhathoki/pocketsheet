@@ -113,16 +113,36 @@ class GoogleSheetsService {
     return auth.authClient(scopes: driveScopes);
   }
 
-  /// Finds or creates the standardized 3-tab PocketSheet template in Drive.
+  Future<String> _ensurePocketSheetFolder(drive.DriveApi driveApi) async {
+    const folderName = 'PocketSheet';
+    final existing = await driveApi.files.list(
+      q: "mimeType='application/vnd.google-apps.folder' and trashed=false and name='$folderName'",
+      spaces: 'drive',
+      $fields: 'files(id, name)',
+    );
+    if (existing.files != null && existing.files!.isNotEmpty) {
+      return existing.files!.first.id!;
+    }
+    final created = await driveApi.files.create(
+      drive.File()
+        ..name = folderName
+        ..mimeType = 'application/vnd.google-apps.folder',
+    );
+    return created.id!;
+  }
+
+  /// Finds or creates the `PocketSheet` folder and the standardized 3-tab
+  /// PocketSheet template inside the user's Google Drive.
   Future<String> ensureUserSpreadsheet(String userName) async {
     final client = await _getAuthorizedClient();
     try {
       final driveApi = drive.DriveApi(client);
+      final folderId = await _ensurePocketSheetFolder(driveApi);
       final sheetTitle = 'PocketSheet - $userName';
       final files = await driveApi.files.list(
         q: "mimeType='application/vnd.google-apps.spreadsheet' and trashed=false and name='$sheetTitle'",
         spaces: 'drive',
-        $fields: 'files(id, name)',
+        $fields: 'files(id, name, parents)',
       );
       if (files.files != null && files.files!.isNotEmpty) {
         return files.files!.first.id!;
@@ -146,6 +166,13 @@ class GoogleSheetsService {
         ),
       );
       final id = created.spreadsheetId!;
+
+      // Move newly created spreadsheet into the dedicated PocketSheet folder.
+      await driveApi.files.update(
+        drive.File(),
+        id,
+        addParents: folderId,
+      );
 
       await sheetsApi.spreadsheets.values.update(
         sheets.ValueRange(

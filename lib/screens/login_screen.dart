@@ -3,6 +3,7 @@ import '../models/transaction_item.dart';
 import '../theme/app_theme.dart';
 import '../widgets/app_buttons.dart';
 import '../widgets/app_card.dart';
+import '../widgets/google_logo_icon.dart';
 
 class LoginScreen extends StatelessWidget {
   final List<UserSheetAccount> accounts;
@@ -70,7 +71,7 @@ class LoginScreen extends StatelessWidget {
                 if (onGoogleSignIn != null) ...[
                   AppPrimaryButton(
                     label: 'Continue with Google',
-                    icon: Icons.login_rounded,
+                    leading: const GoogleLogoIcon(size: 18),
                     isLoading: isLoading,
                     onTap: isLoading ? null : onGoogleSignIn,
                   ),
